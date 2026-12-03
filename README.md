@@ -176,3 +176,23 @@ Set frequency to: 60.00 Hz, duty cycle to: 50%
 ```
 
 Frequency is in Hz, between 1 and 2,000,000, and can have decimals. Duty cycle is a whole-number percentage from 0 to 100. Press Ctrl+C to exit the monitor.
+
+## Troubleshooting
+
+### Linux: the Sync Board shows in `lsusb` but `/dev/ttyUSB0` never appears
+
+On Ubuntu, the `brltty` braille-display package grabs FTDI chips (`0403:6001`) and disconnects the serial port right after it's created. `sudo dmesg | tail` shows:
+
+```
+ftdi_sio 1-4.4.3:1.0: FTDI USB Serial Device converter now attached to ttyUSB0
+usb 1-4.4.3: usbfs: interface 0 claimed by ftdi_sio while 'brltty' sets config #1
+ftdi_sio ttyUSB0: FTDI USB Serial Device converter now disconnected from ttyUSB0
+```
+
+This happens even if `systemctl status brltty` says inactive, because brltty is started by its udev rule. Remove it, then unplug and replug the Sync Board:
+
+```bash
+sudo apt remove -y brltty
+```
+
+`./setup.sh` does this for you.

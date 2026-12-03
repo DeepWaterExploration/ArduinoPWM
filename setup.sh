@@ -128,13 +128,14 @@ $SUDO udevadm trigger
 success "udev rules installed and applied."
 
 # 6. Check for conflicting brltty service on Ubuntu
-if systemctl is-active --quiet brltty 2>/dev/null || systemctl is-enabled --quiet brltty 2>/dev/null; then
-  warn "Detected active 'brltty' service. On Ubuntu, brltty frequently seizes"
-  warn "FTDI USB serial chips (0403:6001) and disconnects /dev/ttyUSB0 after a few seconds."
-  info "Masking brltty service to prevent FTDI disconnection issues..."
-  $SUDO systemctl stop brltty-udev.service brltty.service 2>/dev/null || true
-  $SUDO systemctl mask brltty-udev.service brltty.service 2>/dev/null || true
-  success "brltty service disabled."
+# brltty is launched by its udev rule even when its services show inactive/disabled,
+# so check for the package itself rather than the service state.
+if dpkg -s brltty >/dev/null 2>&1; then
+  warn "Detected 'brltty' package. On Ubuntu, brltty seizes FTDI USB serial chips"
+  warn "(0403:6001) and disconnects /dev/ttyUSB0 right after it is created."
+  info "Removing brltty to prevent FTDI disconnection issues..."
+  $SUDO apt-get remove -y brltty
+  success "brltty removed. Unplug and replug the Sync Board."
 fi
 
 # 7. Install Arduino AVR Core
